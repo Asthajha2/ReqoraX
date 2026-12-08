@@ -8,8 +8,13 @@ import ThemeToggle from '../components/ThemeToggle.jsx';
 export default function Auth() {
   const { user, login, signup } = useApp();
   const nav = useNavigate();
+
   const [up, setUp] = useState(false);
-  const [f, setF] = useState({ name: '', email: '', password: '' });
+  const [f, setF] = useState({
+    name: '',
+    email: '',
+    password: '',
+  });
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -17,13 +22,16 @@ export default function Auth() {
 
   const field = (k) => ({
     value: f[k],
-    onChange: (e) => setF({ ...f, [k]: e.target.value }),
-    onKeyDown: (e) => e.key === 'Enter' && submit()
+    onChange: (e) =>
+      setF({ ...f, [k]: e.target.value }),
+    onKeyDown: (e) =>
+      e.key === 'Enter' && submit(),
   });
 
   async function submit(c = f, signingUp = up) {
     setErr('');
     setBusy(true);
+
     try {
       await (signingUp ? signup(c) : login(c));
       nav('/');
@@ -43,23 +51,46 @@ export default function Auth() {
     <div className="land">
       <header className="lh">
         <Brand />
-        <span className="tag">Evidence-first requirements audit</span>
+        <span className="tag">
+          Evidence-first requirements audit
+        </span>
         <ThemeToggle />
       </header>
 
       <div className="hero">
         <div>
-          <p className="eyebrow">AI-powered project intelligence</p>
-          <h1>Sign in to open your <em>case file</em>.</h1>
+          <p className="eyebrow">
+            AI-powered project intelligence
+          </p>
+
+          <h1>
+            Sign in to open your <em>case file</em>.
+          </h1>
+
           <p className="lead">
-            Manage your project requirements, audits and decisions in one workspace.
-            Your project data is securely saved to your ReqoraX account.
+            Manage your project requirements, audits and
+            decisions in one workspace. Your project data
+            is securely saved to your ReqoraX account.
           </p>
 
           <ol className="how">
-            <li><b>01</b><span>Paste</span>One client message, wording preserved.</li>
-            <li><b>02</b><span>Audit</span>Confirmed, Unclear and Missing, each with a quote.</li>
-            <li><b>03</b><span>Ask</span>Prioritised questions ready to send.</li>
+            <li>
+              <b>01</b>
+              <span>Paste</span>
+              One client message, wording preserved.
+            </li>
+
+            <li>
+              <b>02</b>
+              <span>Audit</span>
+              Confirmed, Unclear and Missing, each with a quote.
+            </li>
+
+            <li>
+              <b>03</b>
+              <span>Ask</span>
+              Prioritised questions ready to send.
+            </li>
           </ol>
         </div>
 
@@ -70,49 +101,96 @@ export default function Auth() {
           </div>
 
           <div className="seg">
-            <button type="button" className={up ? '' : 'on'} onClick={() => mode(false)}>Sign in</button>
-            <button type="button" className={up ? 'on' : ''} onClick={() => mode(true)}>Sign up</button>
+            <button
+              type="button"
+              className={up ? '' : 'on'}
+              onClick={() => mode(false)}
+            >
+              Sign in
+            </button>
+
+            <button
+              type="button"
+              className={up ? 'on' : ''}
+              onClick={() => mode(true)}
+            >
+              Sign up
+            </button>
           </div>
 
           {up && (
             <label className="fld">
               Full name
-              <input autoComplete="name" {...field('name')} />
+              <input
+                autoComplete="name"
+                {...field('name')}
+              />
             </label>
           )}
 
           <label className="fld">
             Email
-            <input type="email" autoComplete="email" {...field('email')} />
+            <input
+              type="email"
+              autoComplete="email"
+              {...field('email')}
+            />
           </label>
 
           <label className="fld">
             Password
             <input
               type="password"
-              autoComplete={up ? 'new-password' : 'current-password'}
+              autoComplete={
+                up ? 'new-password' : 'current-password'
+              }
               {...field('password')}
             />
           </label>
 
-          <p className="note" role="alert" style={{ color: 'var(--ms)', minHeight: 22 }}>
+          <p
+            className="note"
+            role="alert"
+            style={{
+              color: 'var(--ms)',
+              minHeight: 22,
+            }}
+          >
             {err}
           </p>
 
-          <button className="p big" style={{ marginTop: 0 }} disabled={busy} onClick={() => submit()}>
-            {busy ? 'Please wait...' : up ? 'Create account →' : 'Sign in →'}
+          <button
+            className="p big"
+            style={{ marginTop: 0 }}
+            disabled={busy}
+            onClick={() => submit()}
+          >
+            {busy
+              ? 'Please wait...'
+              : up
+                ? 'Create account →'
+                : 'Sign in →'}
           </button>
 
-          <div className="demo judge-demo">
-            <span className="eyebrow">Judge Demo Workspace</span>
-            <p className="note">
-              Access the preloaded ReqoraX sample workspace using the demo
-              credentials provided by the team.
-            </p>
-          </div>
+          {!up && (
+            <div className="demo judge-demo">
+              <span className="eyebrow">
+                Judge Demo Account
+              </span>
+
+              <p className="note">
+                <strong>Email:</strong>{' '}
+                reqorax.judge@gmail.com
+              </p>
+
+              <p className="note">
+                <strong>Password:</strong>{' '}
+                ReqoraX@Judge2026!
+              </p>
+            </div>
+          )}
         </div>
       </div>
     </div>
   );
 }
-
