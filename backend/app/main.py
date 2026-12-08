@@ -10,7 +10,8 @@ from .security import hash_password, verify_password, create_access_token
 from .dependencies import current_user
 from .engine import analyse, reconcile
 
-Base.metadata.create_all(bind=engine)
+if settings.database_url.startswith("sqlite"):
+    Base.metadata.create_all(bind=engine)
 
 def seed_judge_account():
     if not settings.demo_email or not settings.demo_password:
