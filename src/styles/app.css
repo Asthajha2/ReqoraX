@@ -176,3 +176,13 @@ main .box {
 .collab-nav button{white-space:nowrap}
 .profile-menu-dropdown{min-width:190px}
 .profile-menu-dropdown button{width:100%;text-align:left}
+
+/* Landing page profile dropdown alignment */
+.lh .workspace-topbar {
+  margin: 0 0 0 auto;
+  min-height: 0;
+}
+
+.lh .workspace-topbar-spacer {
+  display: none;
+}
