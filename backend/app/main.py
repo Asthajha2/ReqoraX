@@ -143,11 +143,40 @@ def create_review(data: ReviewSaveIn, user: User = Depends(current_user), db: Se
     db.add(row); db.flush(); sync_requirements(db, row, rev)
     db.add(AuditEvent(owner_id=user.id,review_id=row.id,event_type="review_created",detail={"items":len(rev.get("items",[]))})); db.commit()
     return {"id":row.id}
-
+  
 @app.get("/api/v1/reviews")
 def list_reviews(user: User = Depends(current_user), db: Session = Depends(get_db)):
-    rows=db.scalars(select(Review).outerjoin(TeamMember, TeamMember.review_id == Review.id).where(or_(Review.owner_id == user.id, TeamMember.user_id == user.id)).distinct().order_by(Review.updated_at.desc())).all()
-    return [{"id":r.id,"title":r.title,"created_at":r.created_at.isoformat(),"updated_at":r.updated_at.isoformat(),"shared":r.owner_id != user.id} for r in rows]
+    team_access_exists = (
+        select(TeamMember.id)
+        .where(
+            TeamMember.review_id == Review.id,
+            TeamMember.user_id == user.id
+        )
+        .correlate(Review)
+        .exists()
+    )
+
+    rows = db.scalars(
+        select(Review)
+        .where(
+            or_(
+                Review.owner_id == user.id,
+                team_access_exists
+            )
+        )
+        .order_by(Review.updated_at.desc())
+    ).all()
+
+    return [
+        {
+            "id": r.id,
+            "title": r.title,
+            "created_at": r.created_at.isoformat(),
+            "updated_at": r.updated_at.isoformat(),
+            "shared": r.owner_id != user.id
+        }
+        for r in rows
+    ]
 
 @app.get("/api/v1/reviews/{review_id}")
 def get_review(review_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
