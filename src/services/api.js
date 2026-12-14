@@ -30,9 +30,50 @@ export const api = {
     signup: (b) => http('POST', '/auth/signup', b), // {name,email,password} -> {token,user}
     login: (b) => http('POST', '/auth/login', b),    // {email,password}      -> {token,user}
     me: () => http('GET', '/auth/me'),               //                      -> {user}
+    updateProfile: (data) => http('PUT', '/auth/profile', data),
+    setPin: (data) => http('PUT', '/auth/pin', data),
+    verifyPin: (pin) => http('POST', '/auth/pin/verify', { pin }),
   },
   analyse: (text) => http('POST', '/analyse', { text }),                       // -> {review}
   reconcile: (reviewId, reply) => http('POST', `/reviews/${reviewId}/reconcile`, { reply }), // -> {review}
+  team: {
+    get: (id) => http('GET', `/reviews/${id}/team`),
+    invite: (id, data) => http('POST', `/reviews/${id}/team/invitations`, data),
+    invitations: (id) => http('GET', `/reviews/${id}/team/invitations`),
+    myInvitations: () => http('GET', '/team/invitations/inbox'),
+    projects: () => http('GET', '/team/projects'),
+    revokeInvitation: (id, invitationId) => http('POST', `/reviews/${id}/team/invitations/${invitationId}/revoke`, {}),
+    resendInvitation: (id, invitationId) => http('POST', `/reviews/${id}/team/invitations/${invitationId}/resend`, {}),
+    accept: (inviteToken) => http('POST', `/team/invitations/${inviteToken}/accept`, {}),
+    saveDocument: (id, data) => http('PUT', `/reviews/${id}/team/document`, data),
+    comment: (id, data) => http('POST', `/reviews/${id}/team/comments`, data),
+    addTask: (id, data) => http('POST', `/reviews/${id}/team/tasks`, data),
+    updateTask: (id, taskId, data) => http('PATCH', `/reviews/${id}/team/tasks/${taskId}`, data),
+  },
+  collaboration: {
+    owner: (id) => http('GET', `/reviews/${id}/collaboration`),
+    create: (id) => http('POST', `/reviews/${id}/collaboration`),
+    update: (id, data) => http('PUT', `/reviews/${id}/collaboration`, data),
+    publicGet: async (shareToken) => {
+      const r = await fetch(`${BASE}/api/v1/collaboration/${shareToken}`);
+      if (!r.ok) throw new ApiError(r.status, 'Could not open shared review.');
+      return r.json();
+    },
+    feedback: async (shareToken, data) => {
+      const r = await fetch(`${BASE}/api/v1/collaboration/${shareToken}/feedback`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+      });
+      if (!r.ok) throw new ApiError(r.status, 'Could not submit feedback.');
+      return r.json();
+    },
+    intake: async (intakeToken, data) => {
+      const r = await fetch(`${BASE}/api/v1/intake/${intakeToken}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+      });
+      if (!r.ok) throw new ApiError(r.status, 'Could not send intake message.');
+      return r.json();
+    },
+  },
   reviews: {
     list: () => http('GET', '/reviews'),
     get: (id) => http('GET', `/reviews/${id}`),

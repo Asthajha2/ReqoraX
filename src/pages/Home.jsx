@@ -12,7 +12,7 @@ export default function Home() {
   const openHistoryItem = async (id) => { if (await openReview(id)) nav('/audit/dash'); };
   return (
     <div className="land">
-      <header className="lh"><Brand /><span className="tag">Evidence-first requirements audit</span><span className="who">{user.name}</span><button onClick={() => { logout(); nav('/login'); }}>Sign out</button><ThemeToggle /></header>
+      <header className="lh"><Brand /><span className="tag">Evidence-first requirements audit</span><button className="who" onClick={()=>nav('/profile')}>{user.avatar_data ? <img className="who-avatar" src={user.avatar_data} alt=""/> : null}{user.name} · Profile</button><button onClick={() => { logout(); nav('/login'); }}>Sign out</button><ThemeToggle /></header>
       <div className="hero">
         <div>
           <p className="eyebrow">Case file · Project brief intelligence</p>

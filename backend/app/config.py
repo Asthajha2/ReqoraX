@@ -1,4 +1,5 @@
 import secrets
+from pathlib import Path
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -12,7 +13,7 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-2.5-flash"
     demo_email: str = ""
     demo_password: str = ""
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=str(Path(__file__).resolve().parents[1] / ".env"), extra="ignore")
 
     @property
     def cors_origin_list(self) -> list[str]:

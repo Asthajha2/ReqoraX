@@ -14,6 +14,10 @@ class UserOut(BaseModel):
     id: str
     name: str
     email: EmailStr
+    position: str = ""
+    bio: str = ""
+    avatar_data: str | None = None
+    pin_enabled: bool = False
     model_config = ConfigDict(from_attributes=True)
 
 class AuthOut(BaseModel):

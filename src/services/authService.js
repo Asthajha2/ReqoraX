@@ -28,7 +28,7 @@ export async function login({ email, password }) {
   if (!u || u.hash !== await hash(password, u.salt)) throw new Error('Incorrect email or password.');
   const user = { email, name: u.name }; write(SK, user); return user;
 }
-export function logout() { token.set(null); write(SK, null); }
+export function logout() { token.set(null); write(SK, null); try { sessionStorage.removeItem('reqorax:pin-unlocked'); } catch { /* unavailable */ } }
 export async function restoreSession() {
   const s = read(SK, null);
   if (!s?.email) return null;
